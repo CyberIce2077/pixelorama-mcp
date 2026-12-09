@@ -293,6 +293,16 @@ func _target_cel(params: Dictionary, for_writing := true) -> Dictionary:
 
 	var image := Image.new()
 	image.copy_from(cel.get_image())
+	# Pixelorama keeps an empty cel as a small image (1x1 in a new project) and only
+	# grows it as its own tools draw. Every command clips to the image size, so grow
+	# it to the project size first; the existing pixels stay at the top-left.
+	var project_size := Vector2i(project.size)
+	if image.get_size() != project_size:
+		var format := Image.FORMAT_RGBA8 if image.is_empty() else image.get_format()
+		var full := Image.create(project_size.x, project_size.y, false, format)
+		if not image.is_empty():
+			full.blit_rect(image, Rect2i(Vector2i.ZERO, image.get_size()), Vector2i.ZERO)
+		image = full
 	return {"frame": frame, "layer": layer, "image": image}
 
 
